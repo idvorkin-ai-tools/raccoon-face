@@ -98,6 +98,31 @@ export class Mask {
 
   /** `values` are the 52 numbers, resting face removed; `c` adds the idle life and the head. */
   update(c, dt, { values, mirror, presence }) {
+    this.weigh(c, { values, mirror, presence });
+    this.bend();
+    this.turnEyes(c.lookX * 0.6, c.lookY * 0.45);
+    this.done();
+    this.pivot.rotation.copy(c.head);
+    this.pivot.position.set(c.move.x, c.move.y, c.move.z);
+  }
+
+  /** One of GNM's own expressions, by hand: {shape name: 0..1}. No tracker involved. */
+  hold(shapes) {
+    this.weights.fill(0);
+    for (const [name, v] of Object.entries(shapes)) this.weights[this.at[name]] = v;
+    this.bend();
+    this.done();
+    this.pivot.rotation.set(0, 0, 0);
+    this.pivot.position.set(0, 0, 0);
+  }
+
+  done() {
+    this.geo.attributes.position.needsUpdate = true;
+    this.geo.computeVertexNormals();
+  }
+
+  /** How much of each of GNM's shapes the numbers ask for. */
+  weigh(c, { values, mirror, presence }) {
     const w = this.weights.fill(0);
     const get = (n) => (values ? values[AT[n]] * presence : 0);
     const put = (name, v) => (w[this.at[name]] = clamp(v));
@@ -120,13 +145,7 @@ export class Mask {
     const [toLeft, toRight] = mirror ? ['mouthRight', 'mouthLeft'] : ['mouthLeft', 'mouthRight'];
     put('mouth_left', get(toLeft));
     put('mouth_right', get(toRight));
-
-    this.bend();
-    this.turnEyes(c.lookX * 0.6, c.lookY * 0.45);
-    this.geo.attributes.position.needsUpdate = true;
-    this.geo.computeVertexNormals();
-    this.pivot.rotation.copy(c.head);
-    this.pivot.position.set(c.move.x, c.move.y, c.move.z);
+    return w;
   }
 
   bend() {

@@ -1,14 +1,9 @@
 // The page: buttons, the clock, and one loop that goes face, controls, picture.
+import './unframed.js';
 import { Raccoon } from './raccoon.js';
 import { Stage } from './stage.js';
 import { Idle, Motion, between, chase, controls } from './motion.js';
 import { LONGEST, Take, save } from './recorder.js';
-
-// The policy forbids framing where the host sends headers; this covers the rest.
-if (window.top !== window) {
-  document.body.replaceChildren('Open this page in its own tab.');
-  throw new Error('framed');
-}
 
 const $ = (id) => document.getElementById(id);
 const body = document.body;
