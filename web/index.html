@@ -57,15 +57,43 @@
     <button id="save" class="chip strong">Save</button>
     <button id="drop" class="chip">Delete</button>
   </div>
+  <div id="tools" hidden>
+    <button id="other" class="chip">New picture</button>
+    <button id="adjust" class="chip">Adjust</button>
+    <button id="remove" class="chip">Remove</button>
+  </div>
   <div id="bar">
     <div id="cast" role="radiogroup" aria-label="Who copies you">
       <button role="radio" data-who="igor" aria-checked="true">Igor</button>
       <button role="radio" data-who="larry" aria-checked="false">Larry</button>
       <button role="radio" data-who="mask" aria-checked="false">Mask</button>
+      <button role="radio" data-who="paper" aria-checked="false">Paper</button>
     </div>
     <button id="record" aria-label="Record movements"><i></i><span id="clock">Record</span></button>
   </div>
 </footer>
+
+<section id="pick" class="card" role="dialog" aria-labelledby="pick-title">
+  <h2 id="pick-title">Make a paper puppet</h2>
+  <p>Use a drawing, a toy or a pet. The picture stays on this device.</p>
+  <p id="pick-trouble" role="alert" hidden></p>
+  <button id="choose" class="main">Choose a picture</button>
+  <input id="photo" type="file" accept="image/*" hidden>
+  <p class="or">Or try one of ours</p>
+  <div id="samples"></div>
+  <p class="promise">People always come out as cut-paper cartoons.</p>
+  <button id="pick-close" class="plain">Cancel</button>
+</section>
+
+<section id="place" aria-labelledby="place-ask">
+  <h2 id="place-ask" role="status">Tap one eye</h2>
+  <div id="table"><div id="frame"><canvas id="shown" aria-label="Your picture"></canvas></div></div>
+  <div id="place-bar">
+    <button id="place-close" class="chip">Cancel</button>
+    <button id="again" class="chip">Start over</button>
+    <button id="done" class="chip strong">Done</button>
+  </div>
+</section>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

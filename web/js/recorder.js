@@ -58,7 +58,7 @@ export class Take {
     if (data?.format !== 'raccoon-face' || !Array.isArray(data.frames)) throw new Error('That file is not a raccoon recording.');
     if (data.version !== 1) throw new Error('That recording was made by a newer version of this page.');
     if (!numbers(data.neutral, NAMES.length)) throw new Error('That recording is damaged.');
-    const take = new Take(data.character === 'larry' ? 'larry' : data.character === 'mask' ? 'mask' : 'igor');
+    const take = new Take(['larry', 'mask', 'paper'].includes(data.character) ? data.character : 'igor');
     take.neutral = data.neutral;
     take.frames = data.frames.map(([t, b, q, p]) => {
       if (!Number.isFinite(t) || !numbers(b, NAMES.length) || !numbers(q, 4) || !numbers(p, 3)) throw new Error('That recording is damaged.');

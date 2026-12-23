@@ -122,7 +122,7 @@ test('the link preview and the licenses are there', async () => {
   assert.equal(picture.status, 200);
   assert.ok((await picture.arrayBuffer()).byteLength < 300_000, 'chat apps skip big previews');
   const credits = await (await fetch(`${URL_}licenses.html`)).text();
-  for (const [, link] of credits.matchAll(/href="([^"]+LICENSE)"/g)) assert.equal((await fetch(URL_ + link)).status, 200, link);
+  for (const [, link] of credits.matchAll(/href="([^"]+LICENSE.txt)"/g)) assert.equal((await fetch(URL_ + link)).status, 200, link);
 });
 
 if (!process.env.URL) {

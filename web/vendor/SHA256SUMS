@@ -1,6 +1,6 @@
 d1b39908842386771ba74ea324af1e0e9778f9c3667a95fb2e4bef07038519a7  vendor/three-0.188.0/three.core.js
 39285d39d35cc2200d6f702a4ecdd72289ee905fdc47efee823b3b254221e25d  vendor/three-0.188.0/three.module.js
-8707eef0533987efc5b155d64761eeb6e20793f50b9bd1a68dad1cf4719d0ed8  vendor/mediapipe-0.10.35/LICENSE
+8707eef0533987efc5b155d64761eeb6e20793f50b9bd1a68dad1cf4719d0ed8  vendor/mediapipe-0.10.35/LICENSE.txt
 a49662816f15f3e2ab2230c37504d411b7e2e7c63322f2c148127ab5ba13ba42  vendor/mediapipe-0.10.35/vision_bundle.mjs
 e7fd9858e8e8f221d9b96eddc11f8e077f263e0b7bbd79d3cbe882b134274f8c  vendor/mediapipe-0.10.35/vision_wasm_internal.js
 6a5c64584c2ab61c763b6e204afbdbc7ce1caf7f5216187322bca8df94f646bc  vendor/mediapipe-0.10.35/vision_wasm_internal.wasm

@@ -1,7 +1,7 @@
 # Raccoon Face
 
 Your face, seen by the phone's camera, moves a furry 3D raccoon: Igor, Larry (with the
-claw), or Google's plain GNM head. Everything runs in the page.
+claw), Google's plain GNM head, or a paper puppet cut from a picture of yours. Everything runs in the page.
 
 **Try it: https://idvorkin-ai-tools.github.io/raccoon-face/** Share, Add to Home Screen gives
 it the full screen.
@@ -20,6 +20,22 @@ copy and, like any host, sees that the page was loaded; `server.py` answers GET 
 only and logs no visits. Every library and model is served
 from here, pinned in `web/vendor/SHA256SUMS`; licenses are in `web/vendor/LICENSES.md`.
 A recording exists only in memory until Save is pressed, and never contains a picture.
+A picture chosen for the paper puppet is held in memory only: Remove, or closing the page,
+is the end of it.
+
+## The paper puppet
+
+Choose a drawing, a toy or a pet, then tap both eyes and the mouth. If the face tracker is
+sure of a face it places them itself. The picture is cut out (along its own outline if it
+stands on a plain background, else with a scissored oval) and pasted up in layers on a lolly
+stick, with paper eyes, lids, brows and a jaw on two brads.
+
+**It never makes a moving photo of a person.** A picture with a human face is redrawn as flat
+cut paper in six colours, and there is no switch for that. The bar for "a human face" is low
+(0.1 where the tracker's usual is 0.5), so some pets and cartoons get the same treatment, and
+if the tracker does not run at all, everything does. The tracker misses faces in full profile
+and half-hidden ones. So every other picture is redrawn as well, with seven to twelve colours,
+and on every picture the real eyes and mouth are painted out and paper ones put on.
 
 ## Special moves
 
@@ -29,7 +45,7 @@ A recording exists only in memory until Save is pressed, and never contains a pi
 - **Reset face** learns the resting face again. Hold still and relaxed for a second.
 
 `?tracker=cpu` runs the tracker off the GPU, `?level=0..3` fixes the quality (3 is lightest),
-`?who=larry` starts with Larry.
+`?who=larry`, `mask` or `paper` starts with that one.
 
 ## The recording format
 
@@ -38,7 +54,7 @@ One JSON object, up to 60 seconds, about 0.7 MB a minute at 30 frames a second.
 | Key | Meaning |
 | --- | --- |
 | `format`, `version` | `"raccoon-face"`, `1` |
-| `character` | who was on screen: `igor`, `larry` or `mask` |
+| `character` | who was on screen: `igor`, `larry`, `mask` or `paper` (its picture is not in the file) |
 | `recorded`, `seconds` | ISO time in UTC, length |
 | `names` | the 52 face numbers, in column order (ARKit's names, with `_neutral` first and no `tongueOut`) |
 | `neutral` | 52 numbers: the resting face the page subtracted while recording |
@@ -87,5 +103,5 @@ for two seconds the page steps the quality down by itself, and steps back if tha
 
 ## Tests
 
-`tests/page.cjs` drives the page; `sheet.cjs` draws every expression; `track.cjs` and
+`tests/page.cjs` drives the page; `picture.cjs` the paper puppet's picture; `sheet.cjs` draws every expression; `track.cjs` and
 `beside.cjs` put a filmed face next to the puppets; `speed.cjs` is the table above. See AGENTS.md.

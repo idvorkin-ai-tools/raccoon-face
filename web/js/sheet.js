@@ -31,6 +31,31 @@ window.pose = async (who, change = {}, { head = [0, 0, 0] } = {}) => {
   return draw();
 };
 
+// paper(url, spots or null, person or null): make made.paper; nulls ask the face finder
+let people;
+window.paper = async (url, spots, person) => {
+  const { cut, open, People } = await import('./picture.js');
+  const { Paper } = await import('./paper.js');
+  const picture = await open(await (await fetch(url)).blob());
+  let found = {};
+  if (!spots || person === null) {
+    people ??= await People.load();
+    const t0 = performance.now();
+    found = await people.look(picture);
+    spots ??= found.spots;
+    if (!spots) return { found, size: [picture.width, picture.height] };
+    found.close = people.isPerson(picture, spots);
+    found.ms = performance.now() - t0;
+    person ??= found.person || found.close;
+  }
+  const t0 = performance.now();
+  const parts = cut(picture, spots, person);
+  const ms = performance.now() - t0;
+  made.paper?.dispose();
+  made.paper = new Paper(parts);
+  return { found, person, ms, size: [picture.width, picture.height], eye: parts.eye, mouth: parts.mouth };
+};
+
 let tracker;
 window.track = async (url, t) => {
   tracker ??= await (await import('./tracker.js')).Tracker.load('CPU');
