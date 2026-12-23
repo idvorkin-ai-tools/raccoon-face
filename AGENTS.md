@@ -1,0 +1,51 @@
+# AGENTS.md
+
+A static page and a 100-line Python server. No build step, no package manager: the browser
+loads `web/js/*.js` as they are.
+
+| File | Job |
+| --- | --- |
+| `tracker.js` | camera, MediaPipe; gives 52 numbers, head quaternion, position |
+| `motion.js` | resting face, smoothing, mirroring, numbers to controls; idling |
+| `raccoon.js` | both puppets: skull, shape keys, face paint, wardrobe, what each control moves |
+| `eyes.js`, `fur.js`, `sculpt.js` | lids and eyeballs; shell fur and the mouth; clay tools |
+| `mask.js` | the GNM head, cut down by `tools/build_mask.py` |
+| `stage.js` | lights, attic, desk, framing |
+| `recorder.js` | takes and the file format (documented in README.md) |
+| `main.js` | buttons, quality, the loop |
+| `sheet.html`, `sheet.js` | poses without a camera, for tests |
+
+## Rules
+
+- **Nothing leaves the device.** Never loosen the policy (a meta tag in each page, and the same in `server.py`), add a route that
+  takes data, or load anything from another host. Tests check this.
+- **MediaPipe stays at 0.10.35** unless the new version has no logging endpoint: see
+  `web/vendor/LICENSES.md`.
+- **No film of a person in the repo**, and no still from one. Test clips live outside it.
+- The recording format is a contract with Blender scripts. A change bumps `version`.
+- Pairs in controls are `[left of the screen, right of the screen]`. Names with Left and Right
+  are the person's own. The swap happens once, in `Motion.toControls`.
+- Two characters, kept apart: rainbow glasses and the green
+  shirt are Igor's alone; the beard and exactly one claw are Larry's.
+- The mouth is two curves in a shader (`MOUTH` in `fur.js`), not geometry. The jaw shape key and
+  the curves must agree, or fur shows inside the mouth.
+
+## Checking a change
+
+    ./serve.sh start
+    node tests/page.cjs out                        # layout, refused camera, policy; WebKit and Chromium
+    URL=pages node tests/page.cjs out              # the same, served as GitHub Pages does: a subpath, no headers
+    CLIP=face.mjpeg node tests/page.cjs out        # also camera, record, play, save
+    node tests/sheet.cjs out                       # every expression: look at out/sheet-*.jpg
+
+Look at the pictures. A wink that does not read as a wink is a bug no assertion will find.
+For a filmed face, make frames `f-001.jpg …` at 24 a second, then `tests/track.cjs` and `tests/beside.cjs`.
+Set `PLAYWRIGHT` to a folder with Playwright in it if `require('playwright')` finds none.
+The filmed-face run takes about two minutes here; a shorter `timeout` shows up as "browser has been closed".
+Without a GPU, drawing times say nothing about a phone.
+
+## Publishing
+
+`tools/publish.sh "Message"` pushes HEAD's files to the public repo (`main`, and `web/` alone as
+`gh-pages`, which Pages serves) after looking for private words and stray pictures. Never push
+local branches there by hand. Browsers may keep the old files for ten minutes.

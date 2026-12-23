@@ -1,0 +1,8 @@
+__pycache__/
+.venv/
+node_modules/
+/out/
+*.mp4
+*.mjpeg
+.private-words
+CLAUDE.local.md
