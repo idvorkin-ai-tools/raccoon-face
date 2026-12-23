@@ -35,6 +35,7 @@ const state = () => body.dataset.state;
 body.dataset.camera = 'off';
 
 async function show(name) {
+  if (name === 'paper' && !cast.paper) return (await paper()).choose();
   who = name;
   for (const b of $('cast').children) b.setAttribute('aria-checked', b.dataset.who === name);
   if (!cast[name]) {
@@ -45,6 +46,28 @@ async function show(name) {
     cast[name].setShells(LEVELS[level].shells);
   }
   if (who === name) stage.show(cast[name]);
+  $('tools').hidden = who !== 'paper';
+}
+
+let picker;
+/** The paper puppet's picture, asked for the first time someone wants it. */
+async function paper() {
+  const { Picker } = await import('./picker.js');
+  return (picker ??= new Picker({
+    made(puppet) {
+      const old = cast.paper;
+      cast.paper = puppet;
+      show('paper').then(() => old?.dispose());
+      say('Now make a face.');
+    },
+  }));
+}
+function removePicture() {
+  picker.remove();
+  const old = cast.paper;
+  delete cast.paper;
+  show('igor').then(() => old?.dispose());
+  say('The picture is gone.');
 }
 
 // ---------------------------------------------------------------- quality
@@ -263,6 +286,8 @@ async function openFile(file) {
   }
   $('trouble').hidden = true;
   setState('live');
+  // the file has no picture in it, so without one of your own a sample plays the part
+  if (take.character === 'paper' && !cast.paper) await (await paper()).sample('monster');
   await show(take.character);
   play();
 }
@@ -279,10 +304,13 @@ $('cast').addEventListener('click', (e) => {
   const name = e.target.dataset.who;
   if (name) show(name).catch((err) => {
     console.error(err);
-    say('The mask did not load.');
+    say('That one did not load.');
     show('igor');
   });
 });
+$('other').addEventListener('click', () => picker.choose());
+$('adjust').addEventListener('click', () => picker.adjust());
+$('remove').addEventListener('click', removePicture);
 $('record').addEventListener('click', () => {
   if (state() === 'recording') stopRecording();
   else if (stream) startRecording();
@@ -316,11 +344,13 @@ addEventListener('resize', () => stage.resize());
 // For the tests, and for looking under the hood on a phone.
 window.raccoon = {
   live, replay, shown, show, stage, setLevel, get tracker() { return tracker; }, get level() { return level; }, get take() { return take; },
-  get playing() { return !!playing; }, get presence() { return presence; }, openFile,
+  get playing() { return !!playing; }, get presence() { return presence; }, get picker() { return picker; }, get puppet() { return cast[who]; }, openFile,
 };
 
 if (params.has('level')) level = Number(params.get('level'));
-await show(params.get('who') === 'larry' ? 'larry' : 'igor');
+const first = params.get('who');
+if (first === 'paper') await (await paper()).sample('monster');
+else await show(['larry', 'mask'].includes(first) ? first : 'igor');
 setLevel(level);
 requestAnimationFrame(frame);
 body.dataset.ready = '';

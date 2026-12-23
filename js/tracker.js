@@ -5,11 +5,11 @@ import { Matrix4, Quaternion, Vector3 } from './three.js';
 import { NAMES } from './motion.js';
 
 const here = (path) => new URL(path, import.meta.url).href;
-const FILES = {
+export const FILES = {
   wasmLoaderPath: here('../vendor/mediapipe-0.10.35/vision_wasm_internal.js'),
   wasmBinaryPath: here('../vendor/mediapipe-0.10.35/vision_wasm_internal.wasm'),
 };
-const MODEL = here('../models/face_landmarker.task');
+export const MODEL = here('../models/face_landmarker.task');
 
 /** Why the camera did not start, in words that say what to do. */
 export function cameraTrouble(err) {
