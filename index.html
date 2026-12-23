@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Raccoon Face</title>
+<meta name="description" content="Wink, grin, raise your brows: a furry raccoon does it too. Free, and the camera picture never leaves your device.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Raccoon Face">
+<meta property="og:title" content="Raccoon Face">
+<meta property="og:description" content="Wink, grin, raise your brows: a furry raccoon does it too. Free, and the camera picture never leaves your device.">
+<meta property="og:url" content="https://idvorkin-ai-tools.github.io/raccoon-face/">
+<meta property="og:image" content="https://idvorkin-ai-tools.github.io/raccoon-face/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A furry raccoon in rainbow glasses, winking">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://idvorkin-ai-tools.github.io/raccoon-face/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1a100a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Raccoon Face">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-state="start">
+<canvas id="stage" aria-label="A raccoon that copies your face"></canvas>
+
+<section id="start" class="card">
+  <h1>Raccoon Face</h1>
+  <p>Wink, grin, raise your brows. The raccoon does it too.</p>
+  <p id="trouble" role="alert" hidden></p>
+  <button id="go" class="main">Turn on the camera</button>
+  <p class="promise">The camera picture never leaves this device.</p>
+  <button id="open" class="plain">Play a saved recording</button>
+  <a class="plain" href="licenses.html">Credits</a>
+  <input id="file" type="file" accept=".json,application/json" hidden>
+</section>
+
+<div id="me">
+  <video id="camera" playsinline muted></video>
+  <button id="hide" aria-label="Hide my picture"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<button id="unhide" class="chip" hidden>Show me</button>
+<button id="reset" class="chip">Reset face</button>
+<p id="toast" role="status" hidden></p>
+
+<footer id="dock">
+  <div id="take" hidden>
+    <span id="took"></span>
+    <button id="play" class="chip">Play</button>
+    <button id="save" class="chip strong">Save</button>
+    <button id="drop" class="chip">Delete</button>
+  </div>
+  <div id="bar">
+    <div id="cast" role="radiogroup" aria-label="Who copies you">
+      <button role="radio" data-who="igor" aria-checked="true">Igor</button>
+      <button role="radio" data-who="larry" aria-checked="false">Larry</button>
+      <button role="radio" data-who="mask" aria-checked="false">Mask</button>
+    </div>
+    <button id="record" aria-label="Record movements"><i></i><span id="clock">Record</span></button>
+  </div>
+</footer>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
