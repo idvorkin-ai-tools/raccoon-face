@@ -64,6 +64,7 @@ export class Tracker {
     t.lastTime = -1;
     t.lastStamp = 0;
     t.cost = 0; // smoothed ms per frame
+    t.points = null; // the last face's 478 points, 0..1 across and down the picture; only how.js draws them
     return t;
   }
 
@@ -81,6 +82,7 @@ export class Tracker {
     const r = this.model.detectForVideo(picture, this.lastStamp);
     const took = performance.now() - t0;
     this.cost = this.cost ? this.cost * 0.9 + took * 0.1 : took;
+    this.points = r.faceLandmarks?.[0] ?? null;
     const shapes = r.faceBlendshapes?.[0]?.categories;
     const matrix = r.facialTransformationMatrixes?.[0]?.data;
     if (!shapes || !matrix) return null;

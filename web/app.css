@@ -115,7 +115,8 @@ body:not([data-state="start"]) #start { display: none; }
   :is(#take, #tools, #place-bar) .chip { padding: 0 10px; }
 }
 @media (max-height: 480px) {
-  .card { bottom: 8px; left: auto; right: 14px; transform: none; width: 340px; padding: 14px 18px 6px; }
+  .card { bottom: 8px; left: auto; right: 14px; transform: none; width: 340px; padding: 14px 18px 6px; zoom: 1; }
+  .card .plain { padding: 0 6px; }
   .card:has(#trouble:not([hidden])) :is(h1, h1 + p) { display: none; }
   #pick { width: 400px; }
   #pick :is(h2, .main) { font-size: 20px; }

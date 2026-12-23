@@ -1,6 +1,6 @@
 // node tests/page.cjs [outdir]: the page itself, in WebKit and Chromium.
 // Set CLIP=<video.mjpeg> to also run camera, record, play and save on a filmed face.
-const { pw, GL, site } = require('./lib.cjs');
+const { pw, GL, refuse, runner, watch: watchFrom } = require('./lib.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 let URL_;
@@ -8,22 +8,12 @@ const out = process.argv[2] || 'out';
 fs.mkdirSync(out, { recursive: true });
 const SIZES = { phone: { width: 390, height: 844 }, tablet: { width: 1024, height: 1366 }, sideways: { width: 844, height: 390 } };
 
-/** Collect what must stay empty: page errors and requests to anywhere else.
- * (XNNPACK is the model saying hello. The stylesheet line is Playwright's own, one per WebKit screenshot.) */
-function watch(page) {
-  const bad = [];
-  page.setDefaultTimeout(120000); // software drawing on a busy machine is slow
-  page.on('pageerror', (e) => bad.push(`error: ${e.message}`));
-  page.on('console', (m) => m.type() === 'error' && !/XNNPACK|Refused to apply a stylesheet/.test(m.text()) && bad.push(`console: ${m.text()}`));
-  page.on('request', (r) => !r.url().startsWith(URL_) && !/^(blob|data):/.test(r.url()) && bad.push(`outside: ${r.url()}`));
-  return bad;
-}
 /** Every visible button is big enough to hit and inside the screen. */
 const cramped = (page) => page.evaluate(() => [...document.querySelectorAll('button')].filter((b) => b.checkVisibility()).map((b) => [b.id || b.textContent, b.getBoundingClientRect()])
   .filter(([, r]) => r.height < 44 || r.width < 44 || r.left < 0 || r.top < 0 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5).map(([n, r]) => `${n} ${JSON.stringify(r)}`));
 
-const tests = [];
-const test = (name, run) => tests.push([name, run]);
+const watch = (page) => watchFrom(page, URL_);
+const { test, run } = runner((url) => (URL_ = url));
 
 for (const engine of ['webkit', 'chromium']) {
   for (const [size, viewport] of Object.entries(SIZES)) {
@@ -31,21 +21,19 @@ for (const engine of ['webkit', 'chromium']) {
       const b = await pw[engine].launch(engine === 'chromium' ? { args: GL } : {});
       const page = await b.newPage({ viewport, isMobile: engine === 'webkit', hasTouch: true });
       const bad = watch(page);
-      // refuse the way a person does
-      await page.addInitScript(() => {
-        const no = () => Promise.reject(new DOMException('no', 'NotAllowedError'));
-        if (window.MediaDevices) MediaDevices.prototype.getUserMedia = no;
-        else Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: no } });
-      });
+      await refuse(page);
       await page.goto(`${URL_}?level=3`);
       await page.waitForSelector('body[data-ready]', { timeout: 90000 });
       await page.waitForTimeout(600);
       await page.screenshot({ path: `${out}/${engine}-${size}-start.png` });
       assert.deepEqual(await cramped(page), []);
+      const fits = () => page.$eval('#start', (e) => e.getBoundingClientRect().top >= 0);
+      assert.ok(await fits(), 'the card is taller than the screen');
       await page.click('#go');
       await page.waitForSelector('#trouble:not([hidden])', { timeout: 60000 });
       assert.match(await page.textContent('#trouble'), /camera is blocked/);
       assert.equal(await page.textContent('#go'), 'Try again');
+      assert.ok(await fits(), 'the card is taller than the screen when the camera is refused');
       await page.waitForTimeout(400);
       await page.screenshot({ path: `${out}/${engine}-${size}-refused.png` });
       assert.deepEqual(await cramped(page), []);
@@ -74,7 +62,7 @@ test('a broken or foreign file is refused in words', async () => {
 
 const policyOf = (html) => html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1];
 test('every page carries the policy, before anything it governs, and it names no other host', async () => {
-  const pages = await Promise.all(['', 'sheet.html', 'licenses.html'].map(async (p) => (await fetch(URL_ + p)).text()));
+  const pages = await Promise.all(['', 'how.html', 'sheet.html', 'licenses.html'].map(async (p) => (await fetch(URL_ + p)).text()));
   for (const html of pages) {
     const csp = policyOf(html);
     assert.equal(csp, policyOf(pages[0]));
@@ -115,12 +103,15 @@ test('the policy holds: another host is refused, inline script too, and so is a 
 });
 
 test('the link preview and the licenses are there', async () => {
-  const html = await (await fetch(URL_)).text();
-  const og = (n) => html.match(new RegExp(`property="og:${n}" content="([^"]+)"`))?.[1];
-  assert.ok(og('title') && og('description'));
-  const picture = await fetch(URL_ + og('image').replace(/^https:\/\/[^/]+\/raccoon-face\//, ''));
-  assert.equal(picture.status, 200);
-  assert.ok((await picture.arrayBuffer()).byteLength < 300_000, 'chat apps skip big previews');
+  for (const at of ['', 'how.html']) {
+    const html = await (await fetch(URL_ + at)).text();
+    const og = (n) => html.match(new RegExp(`property="og:${n}" content="([^"]+)"`))?.[1];
+    assert.ok(og('title') && og('description'));
+    assert.equal(og('url'), `https://idvorkin-ai-tools.github.io/raccoon-face/${at}`);
+    const picture = await fetch(URL_ + og('image').replace(/^https:\/\/[^/]+\/raccoon-face\//, ''));
+    assert.equal(picture.status, 200);
+    assert.ok((await picture.arrayBuffer()).byteLength < 300_000, 'chat apps skip big previews');
+  }
   const credits = await (await fetch(`${URL_}licenses.html`)).text();
   for (const [, link] of credits.matchAll(/href="([^"]+LICENSE.txt)"/g)) assert.equal((await fetch(URL_ + link)).status, 200, link);
 });
@@ -178,18 +169,4 @@ if (process.env.CLIP) {
   });
 }
 
-(async () => {
-  URL_ = await site();
-  let failed = 0;
-  for (const [name, run] of tests) {
-    if (process.env.ONLY && !name.includes(process.env.ONLY)) continue;
-    try {
-      await run();
-      console.log('ok  ', name);
-    } catch (err) {
-      failed++;
-      console.log('FAIL', name, '\n    ', String(err.message).slice(0, 900));
-    }
-  }
-  process.exit(failed ? 1 : 0);
-})();
+run();

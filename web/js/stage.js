@@ -173,13 +173,16 @@ export class Stage {
     this.resize();
   }
 
-  resize() {
-    const w = innerWidth;
-    const h = innerHeight;
+  resize(w = innerWidth, h = innerHeight) {
     // never more than 2.6 million pixels, or an iPad would draw four times what a phone does
     const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2.6e6 / (w * h))) * this.scale;
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(w, h, false);
+    this.frame(w, h);
+  }
+
+  /** Aim the camera for a picture of this shape. */
+  frame(w, h) {
     const cam = this.camera;
     cam.aspect = w / h;
     // Fit the head and its ears with a little air: 2.86 wide, 3.3 tall.

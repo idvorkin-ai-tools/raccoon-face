@@ -27,7 +27,7 @@ TYPES = {
     ".svg": "image/svg+xml",
 }
 PLAIN = "text/plain; charset=utf-8"
-SQUEEZE = {".html", ".js", ".mjs", ".css", ".wasm", ".bin"}
+SQUEEZE = {".html", ".js", ".mjs", ".css", ".wasm", ".bin", ".json"}
 # The same policy sits in a meta tag in web/*.html, for hosts that send no headers.
 # `frame-ancestors` only works here; main.js refuses to run in a frame.
 POLICY = "; ".join(

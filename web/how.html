@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>How it works · Raccoon Face</title>
+<meta name="description" content="Your face becomes 478 points, then 52 scores, then a raccoon. See each step move, and what gets lost on the way.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Raccoon Face">
+<meta property="og:title" content="How Raccoon Face works">
+<meta property="og:description" content="Your face becomes 478 points, then 52 scores, then a raccoon. See each step move, and what gets lost on the way.">
+<meta property="og:url" content="https://idvorkin-ai-tools.github.io/raccoon-face/how.html">
+<meta property="og:image" content="https://idvorkin-ai-tools.github.io/raccoon-face/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A furry raccoon in rainbow glasses, winking">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://idvorkin-ai-tools.github.io/raccoon-face/how.html">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a100a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="how.css">
+</head>
+<body class="page how">
+<header>
+  <a href="./">Back to the raccoon</a>
+  <h1>How it works</h1>
+  <p class="lead">Google’s face tracker finds <b data-count="points">478</b> points on your face. The raccoon never gets them. It gets <b data-count="scores">52</b> scores made from them, and most of the detail is lost there.</p>
+</header>
+
+<section aria-labelledby="path-title">
+  <h2 id="path-title">From camera to raccoon</h2>
+  <div class="path">
+    <div class="box"><b>Camera</b><p>A picture of you, many times a second. It stays on your device.</p></div>
+    <div class="box"><b><i data-count="points">478</i> points</b><p>MediaPipe, Google’s face tracker, marks the same places on every face: lip edges, eyelids, brows, nose.</p></div>
+    <div class="box"><b><i data-count="scores">52</i> scores</b><p>A second model in MediaPipe reads <i data-count="scored">146</i> of the points and scores expressions from 0 to 1, such as “smile, left side”.</p></div>
+    <div class="fork">
+      <div class="box"><b><i data-count="controls">31</i> controls</b><p>This page turns the scores into what a cartoon can do: blink, smile, open the jaw.</p></div>
+      <div class="box end"><b>The raccoon</b><p>Fur, paint and a drawn mouth. Not a copy of your face.</p></div>
+    </div>
+    <div class="fork">
+      <div class="box"><b><i data-count="shapes">68</i> shapes</b><p>GNM is Google’s 3D model of a human head. Each shape is one ready-made expression. The scores reach <i data-count="shapesUsed">56</i> of them.</p></div>
+      <div class="box end"><b>The Mask</b><p>GNM’s face, <i data-count="vertices">9,581</i> points close together. They are not your <i data-count="points">478</i>.</p></div>
+    </div>
+  </div>
+  <p class="note">How your head turns and moves takes its own way round: it is worked out from the points and goes straight to both puppets.</p>
+</section>
+
+<section id="live" aria-labelledby="live-title">
+  <h2 id="live-title">Watch it happen</h2>
+  <p>The first face is GNM’s, posed by hand and read by the same tracker. Use your own if you like: the picture never leaves this device.</p>
+  <p id="trouble" role="alert" hidden></p>
+  <button id="go" class="main">Use my face</button>
+  <div id="poses" role="group" aria-label="Poses of the sample face"></div>
+  <div class="lab">
+    <div id="panes">
+      <figure id="face"><video id="camera" playsinline muted hidden></video><canvas></canvas><figcaption>Points</figcaption></figure>
+      <figure id="raccoon"><canvas></canvas><figcaption>Raccoon</figcaption></figure>
+      <figure id="mask"><canvas></canvas><figcaption>Mask</figcaption></figure>
+      <p id="caption">Loading the raccoon…</p>
+    </div>
+    <div id="list">
+      <p class="note">Gold points feed the scores; pale ones do not. Bars show how far each score is from your resting face. L and R are your own left and right. The names are MediaPipe’s. <b>Tap a bar</b> to send that one score alone to both puppets.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="lost-title">
+  <h2 id="lost-title">What is lost, and why</h2>
+  <h3>The points themselves</h3>
+  <p>What no score describes stops at the scores: the shape of your own lips, a small twist of the cheek. The page works from scores because they mean the same thing on every face, so one raccoon fits everyone.</p>
+  <h3>The tongue</h3>
+  <p>MediaPipe has no score for a tongue. Apple’s face tracker, ARKit, does, but a web page cannot use it. We put GNM’s tongue out and asked MediaPipe: every score stayed within <b data-count="tongueChange">0.04</b> of the same open mouth without it. So the page guesses. A tongue always lies in the raccoon’s open mouth, and past <b data-count="tongueAt">75</b>% open it slides forward, whatever yours is doing. The Mask has <b data-count="tongueShapes">5</b> tongue shapes, and nothing moves them.</p>
+  <h3><span data-count="lost">5</span> scores move nothing on the raccoon</h3>
+  <p>Jaw forward, lips closed over an open jaw, upper lip rolled in, upper lip shrugged, and “neutral”, which is not an expression. The raccoon’s mouth is two curved lines, and nobody gave them these moves.</p>
+  <h3><span data-count="faint">9</span> more hardly show</h3>
+  <p>Lips pressed, stretched or rolled in, the lower lip pulled down, cheeks raised. At full, each changes less than 1% of the raccoon’s picture.</p>
+  <h3>Left and right</h3>
+  <p>Smiles, frowns, winks and brows keep their sides. <b data-count="mergedLips">4</b> lip movements do not: the page averages left and right into one. Both eyes always look the same way.</p>
+  <h3>What the tracker misses</h3>
+  <p>We puffed GNM’s cheeks as far as they go. The “cheek puff” score stayed at <b data-count="puff">0</b>, so the raccoon’s cheeks stay flat too.</p>
+</section>
+
+<section aria-labelledby="next-title">
+  <h2 id="next-title">What comes next</h2>
+  <p><b>Planned, not built.</b> Nothing below is on this site yet.</p>
+  <ul>
+    <li>Keep all <span data-count="points">478</span> points, and bend GNM’s head until it matches them, not only the scores.</li>
+    <li>Let that head’s surface move the raccoon’s skin, so each side of each lip keeps its own movement.</li>
+    <li>Look for the tongue in the camera picture, on your device.</li>
+    <li>Show the old raccoon beside the new one, to see what was gained.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="sources-title">
+  <h2 id="sources-title">Sources</h2>
+  <ul>
+    <li>MediaPipe: <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker">the face tracker</a>, and <a href="https://github.com/google-ai-edge/mediapipe/blob/v0.10.35/mediapipe/tasks/cc/vision/face_landmarker/face_blendshapes_graph.cc">its list of the 146 points and 52 scores</a></li>
+    <li>GNM: <a href="https://huggingface.co/google/gnm-v4">the head model</a>. This site keeps the front of the face.</li>
+    <li>ARKit: <a href="https://developer.apple.com/documentation/arkit/arfaceanchor/blendshapelocation/tongueout">Apple’s “tongue out” score</a></li>
+    <li>This site: <a href="https://github.com/idvorkin-ai-tools/raccoon-face/blob/main/web/js/motion.js">the code that turns scores into controls</a></li>
+  </ul>
+  <p><a href="licenses.html">Credits and licenses</a></p>
+</section>
+<script type="module" src="js/how.js"></script>
+</body>
+</html>

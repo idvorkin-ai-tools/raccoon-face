@@ -80,6 +80,9 @@ with the gains and the wink correction. Port that to get the same acting in a fi
 
 ## What the tracker does not give
 
+[How it works](https://idvorkin-ai-tools.github.io/raccoon-face/how.html) shows the way from camera to
+raccoon live, with every score that is dropped.
+
 On every frame tried so far `cheekPuff`, `cheekSquint`, `noseSneer` and `jawForward` read 0,
 and `eyeWide` hardly moves. The raccoons can puff and sneer, so a hand-made or better track
 can use it, but a phone will not trigger it.
@@ -103,5 +106,5 @@ for two seconds the page steps the quality down by itself, and steps back if tha
 
 ## Tests
 
-`tests/page.cjs` drives the page; `picture.cjs` the paper puppet's picture; `sheet.cjs` draws every expression; `track.cjs` and
+`tests/page.cjs` drives the page; `how.cjs` the explaining page; `picture.cjs` the paper puppet's picture; `sheet.cjs` draws every expression; `track.cjs` and
 `beside.cjs` put a filmed face next to the puppets; `speed.cjs` is the table above. See AGENTS.md.
